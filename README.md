@@ -16,7 +16,9 @@
 - **Hindi Content** — Dedicated section for Hindi-language movies and TV shows
 - **Powerful Search** — Full-text multi-search across movies, TV shows, and people with pagination
 - **Detail Pages** — Rich detail pages with cast, trailers, recommendations, and season/episode breakdowns
-- **Multi-Source Video Player** — Switch between 4 streaming sources:
+- **Multi-Source Video Player** — Switch between 6 streaming sources (reachability is checked from the viewer's browser, with automatic fallback):
+  - [Anthra](https://anthra.to) — Up to 4K, resumes where you left off
+  - [Videasy](https://player.videasy.to) — Premium 4K
   - [Peachify](https://peachify.top) — Fast & reliable
   - [VidKing](https://www.vidking.net) — Fast player
   - [VidSrc](https://vidsrc.fyi) — Multi-server
@@ -180,6 +182,8 @@ CultureHub supports multiple streaming backends. You can switch between them whi
 
 | Source | Description | Chromecast |
 |--------|-------------|------------|
+| **Anthra** | Up to 4K, resume via `t` param + progress events | - |
+| **Videasy** | Premium 4K | - |
 | **Peachify** | Fast & reliable | Built-in player button |
 | **VidKing** | Fast player | - |
 | **VidSrc** | Multi-server | - |

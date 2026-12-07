@@ -1,25 +1,25 @@
 "use client"
 
-import { use, useState } from "react"
-import Link from "next/link"
+import { use } from "react"
 import { useMovieDetails } from "@/hooks/useTMDB"
-import { VideoPlayer } from "@/components/VideoPlayer"
-import { ServerSelector } from "@/components/ServerSelector"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-import { DEFAULT_SOURCE } from "@/lib/sources"
-import { ArrowLeft } from "lucide-react"
+import { WatchShell } from "@/components/WatchShell"
+
+function formatRuntime(minutes?: number) {
+  if (!minutes) return null
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  return h ? `${h}h ${m}m` : `${m}m`
+}
 
 export default function WatchMoviePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const movieId = Number(id)
   const { data: movie, isLoading } = useMovieDetails(movieId)
-  const [source, setSource] = useState(DEFAULT_SOURCE)
 
   if (isLoading) {
     return (
-      <div className="fixed inset-0 bg-black">
-        <Skeleton className="w-full h-full" />
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black">
+        <div className="w-10 h-10 rounded-full border-2 border-white/10 border-t-primary animate-spin" />
       </div>
     )
   }
@@ -32,40 +32,19 @@ export default function WatchMoviePage({ params }: { params: Promise<{ id: strin
     )
   }
 
+  const meta = [movie.release_date?.slice(0, 4), formatRuntime(movie.runtime)].filter(Boolean).join(" · ")
+
   return (
-    <div className="fixed inset-0 bg-black z-50">
-      <div className="hidden md:block absolute top-[max(1rem,env(safe-area-inset-top))] left-4 z-20">
-        <Link href={`/movie/${movie.id}`}>
-          <Button variant="ghost" size="sm" className="text-white/70 hover:text-white gap-2 bg-black/40 hover:bg-black/60">
-            <ArrowLeft className="w-4 h-4" />
-            Back
-          </Button>
-        </Link>
-      </div>
-
-      <div className="md:hidden absolute z-20 top-[max(0.75rem,env(safe-area-inset-top))] left-3 right-3 flex items-center gap-2">
-        <Link href={`/movie/${movie.id}`} className="shrink-0">
-          <Button variant="ghost" size="icon" className="bg-black/40 hover:bg-black/60 text-white/80" aria-label="Back">
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-        </Link>
-        <div className="flex-1 min-w-0">
-          <ServerSelector source={source} onChange={setSource} />
-        </div>
-      </div>
-
-      <div className="hidden md:block absolute bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-20">
-        <ServerSelector source={source} onChange={setSource} />
-      </div>
-
-      <VideoPlayer
-        tmdbId={movie.id}
-        mediaType="movie"
-        title={movie.title}
-        posterPath={movie.poster_path}
-        source={source}
-        fill
-      />
-    </div>
+    <WatchShell
+      backHref={`/movie/${movie.id}`}
+      heading={movie.title}
+      subheading={meta || undefined}
+      player={{
+        tmdbId: movie.id,
+        mediaType: "movie",
+        title: movie.title,
+        posterPath: movie.poster_path,
+      }}
+    />
   )
 }

@@ -3,7 +3,10 @@ export interface SourceConfig {
   name: string
   description: string
   origin: string
+  /** Extra origins the player may post messages from (e.g. after a domain move). */
+  altOrigins?: string[]
   premium?: boolean
+  isNew?: boolean
   recommended?: boolean
   features?: string[]
   buildMovieUrl: (tmdbId: number, params?: Record<string, string>) => string
@@ -27,6 +30,26 @@ const SOURCES: SourceConfig[] = [
     buildTVUrl(tmdbId, season, episode, params = {}) {
       const base = `https://www.vidcore.org/embed/tv/${tmdbId}/${season}/${episode}`
       const qs = buildQueryString(params)
+      return qs ? `${base}?${qs}` : base
+    },
+  },
+  {
+    id: "anthra",
+    name: "Anthra",
+    description: "Up to 4K · Resumes where you left off",
+    origin: "https://player.anthra.to",
+    isNew: true,
+    features: ["4K Ultra HD", "Multi-audio", "Resume playback"],
+    buildMovieUrl(tmdbId, params = {}) {
+      const allParams = { color: "DA1B1B", ...params }
+      const base = `https://player.anthra.to/movie/${tmdbId}`
+      const qs = buildQueryString(allParams)
+      return qs ? `${base}?${qs}` : base
+    },
+    buildTVUrl(tmdbId, season, episode, params = {}) {
+      const allParams = { color: "DA1B1B", ...params }
+      const base = `https://player.anthra.to/tv/${tmdbId}/${season}/${episode}`
+      const qs = buildQueryString(allParams)
       return qs ? `${base}?${qs}` : base
     },
   },
@@ -63,13 +86,14 @@ const SOURCES: SourceConfig[] = [
   {
     id: "videasy",
     name: "Ctv Pro",
-    description: "Premium 4K · Currently offline",
-    origin: "https://player.videasy.net",
+    description: "Premium 4K",
+    origin: "https://player.videasy.to",
+    altOrigins: ["https://player.videasy.net"],
     premium: true,
     features: ["4K Ultra HD", "Live TV", "Live Sports", "Anime"],
     buildMovieUrl(tmdbId, params = {}) {
       const allParams = { overlay: "true", color: "DA1B1B", ...params }
-      const base = `https://player.videasy.net/movie/${tmdbId}`
+      const base = `https://player.videasy.to/movie/${tmdbId}`
       const qs = buildQueryString(allParams)
       return qs ? `${base}?${qs}` : base
     },
@@ -82,7 +106,7 @@ const SOURCES: SourceConfig[] = [
         color: "DA1B1B",
         ...params,
       }
-      const base = `https://player.videasy.net/tv/${tmdbId}/${season}/${episode}`
+      const base = `https://player.videasy.to/tv/${tmdbId}/${season}/${episode}`
       const qs = buildQueryString(allParams)
       return qs ? `${base}?${qs}` : base
     },
@@ -90,7 +114,7 @@ const SOURCES: SourceConfig[] = [
   {
     id: "vidking",
     name: "VidKing",
-    description: "Currently offline",
+    description: "Backup server",
     origin: "https://www.vidking.net",
     buildMovieUrl(tmdbId, params = {}) {
       const allParams = { autoPlay: "true", ...params }
@@ -119,6 +143,11 @@ export function getSource(id: string): SourceConfig | undefined {
 
 export function getSources(): SourceConfig[] {
   return SOURCES
+}
+
+/** Whether a postMessage origin belongs to the given source. */
+export function isSourceOrigin(source: SourceConfig, origin: string): boolean {
+  return origin === source.origin || (source.altOrigins?.includes(origin) ?? false)
 }
 
 export const DEFAULT_SOURCE = "peachify"
